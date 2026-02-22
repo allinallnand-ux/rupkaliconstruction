@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Rupkali Construction</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rust:#C0392B; --gold:#D4A843; --dark:#1A1612; --charcoal:#2C2825;
+    --stone:#6B6258; --cream:#F2EDE6; --white:#FAF8F5;
+    --sidebar:#0E0C0A; --bg:#181614; --card:#1E1B18; --border:rgba(212,168,67,0.15);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;}
+
+  /* LOGIN */
+  #login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--dark);}
+  .login-card{background:var(--charcoal);border:1px solid var(--border);border-top:3px solid var(--gold);padding:3rem 2.5rem;width:100%;max-width:420px;text-align:center;}
+  .login-logo{display:flex;align-items:center;justify-content:center;gap:.75rem;margin-bottom:2rem;}
+  .login-logo-text{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;text-align:left;line-height:1.2;}
+  .login-logo-text span{display:block;font-size:.6rem;font-weight:300;color:var(--stone);letter-spacing:.3em;}
+  .login-card h2{font-family:'Oswald',sans-serif;font-size:1.4rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem;}
+  .login-card p{font-size:.8rem;color:var(--stone);margin-bottom:2rem;}
+  .login-field{margin-bottom:1rem;text-align:left;}
+  .login-field label{font-size:.7rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--stone);display:block;margin-bottom:.4rem;}
+  .login-field input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(107,98,88,.4);color:var(--white);padding:.8rem 1rem;font-size:.9rem;outline:none;transition:border-color .3s;}
+  .login-field input:focus{border-color:var(--gold);}
+  .login-btn{width:100%;background:var(--rust);color:var(--white);border:none;padding:.9rem;font-family:'Oswald',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:background .3s;margin-top:.5rem;}
+  .login-btn:hover{background:#a93226;}
+  .login-error{color:#e74c3c;font-size:.8rem;margin-top:.8rem;display:none;}
+  .back-link{display:block;margin-top:1.5rem;font-size:.75rem;color:var(--stone);text-decoration:none;transition:color .3s;}
+  .back-link:hover{color:var(--gold);}
+
+  /* LAYOUT */
+  #dashboard{display:none;min-height:100vh;}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:240px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:50;}
+  .sidebar-logo{padding:1.5rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem;}
+  .sidebar-logo-text{font-family:'Oswald',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;line-height:1.2;}
+  .sidebar-logo-text span{display:block;font-size:.55rem;font-weight:300;color:var(--stone);letter-spacing:.25em;}
+  .sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto;}
+  .nav-section-label{font-size:.6rem;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:var(--stone);padding:.8rem 1.2rem .4rem;}
+  .nav-item{display:flex;align-items:center;gap:.75rem;padding:.7rem 1.2rem;cursor:pointer;font-size:.82rem;font-weight:400;color:rgba(250,248,245,.6);transition:all .2s;border-left:3px solid transparent;user-select:none;}
+  .nav-item:hover{background:rgba(255,255,255,.04);color:var(--white);}
+  .nav-item.active{background:rgba(212,168,67,.08);color:var(--gold);border-left-color:var(--gold);}
+  .nav-item .icon{font-size:1rem;min-width:1.2rem;}
+  .sidebar-footer{padding:1rem 1.2rem;border-top:1px solid var(--border);}
+  .logout-btn{width:100%;background:rgba(192,57,43,.15);color:#e74c3c;border:1px solid rgba(192,57,43,.3);padding:.6rem;font-size:.75rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+  .logout-btn:hover{background:rgba(192,57,43,.3);}
+  .main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;}
+  .topbar{padding:1.2rem 2rem;background:rgba(14,12,10,.9);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;backdrop-filter:blur(6px);}
+  .topbar-title{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;}
+  .topbar-badge{font-size:.7rem;color:var(--stone);margin-top:.1rem;}
+  .save-banner{background:rgba(39,174,96,.15);border:1px solid rgba(39,174,96,.3);color:#2ecc71;padding:.5rem 1rem;font-size:.75rem;font-weight:500;display:none;align-items:center;gap:.5rem;}
+  .save-banner.show{display:flex;}
+  .content{padding:2rem;flex:1;}
+  .panel{display:none;} .panel.active{display:block;}
+
+  /* CARDS */
+  .card{background:var(--card);border:1px solid var(--border);border-top:2px solid var(--gold);padding:1.5rem;margin-bottom:1.5rem;}
+  .card-title{font-family:'Oswald',sans-serif;font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between;}
+  .card-title-left{display:flex;align-items:center;gap:.5rem;}
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .field{margin-bottom:1rem;}
+  .field label{font-size:.68rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--stone);display:block;margin-bottom:.4rem;}
+  .field input,.field textarea,.field select{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(107,98,88,.35);color:var(--white);padding:.7rem .9rem;font-family:'Inter',sans-serif;font-size:.875rem;outline:none;transition:border-color .3s;}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold);}
+  .field textarea{resize:vertical;min-height:80px;}
+  .field select option{background:var(--charcoal);}
+  .field-full{grid-column:1/-1;}
+
+  /* BUTTONS */
+  .btn{font-family:'Oswald',sans-serif;font-size:.75rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;border:none;padding:.7rem 1.5rem;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:.4rem;}
+  .btn-gold{background:var(--gold);color:var(--dark);} .btn-gold:hover{background:#c49a38;}
+  .btn-red{background:var(--rust);color:var(--white);} .btn-red:hover{background:#a93226;}
+  .btn-ghost{background:transparent;color:var(--stone);border:1px solid rgba(107,98,88,.3);} .btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+  .btn-sm{padding:.4rem .9rem;font-size:.65rem;}
+  .btn-danger{background:rgba(231,76,60,.15);color:#e74c3c;border:1px solid rgba(231,76,60,.3);} .btn-danger:hover{background:rgba(231,76,60,.3);}
+
+  /* STATS ROW */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+  .stat-card{background:var(--card);border:1px solid var(--border);padding:1.2rem 1.5rem;border-left:3px solid var(--gold);}
+  .stat-card.red{border-left-color:var(--rust);}
+  .stat-card .s-val{font-family:'Oswald',sans-serif;font-size:2rem;font-weight:700;color:var(--gold);line-height:1;}
+  .stat-card.red .s-val{color:var(--rust);}
+  .stat-card .s-label{font-size:.7rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--stone);margin-top:.3rem;}
+
+  /* PROJECT LIST */
+  .project-list{display:flex;flex-direction:column;gap:.75rem;}
+  .project-item{display:flex;align-items:center;gap:1rem;background:rgba(255,255,255,.03);border:1px solid var(--border);padding:1rem 1.2rem;transition:border-color .2s;}
+  .project-item:hover{border-color:rgba(212,168,67,.3);}
+  .project-thumb{width:72px;height:56px;flex-shrink:0;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:1.2rem;overflow:hidden;position:relative;}
+  .project-thumb img{width:100%;height:100%;object-fit:cover;}
+  .project-meta{flex:1;min-width:0;}
+  .project-meta h4{font-family:'Oswald',sans-serif;font-size:.9rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
+  .project-meta p{font-size:.75rem;color:var(--stone);margin-top:.2rem;}
+  .project-tag-badge{font-size:.65rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;background:rgba(212,168,67,.12);color:var(--gold);border:1px solid rgba(212,168,67,.25);padding:.25rem .6rem;white-space:nowrap;}
+  .project-actions{display:flex;gap:.5rem;}
+
+  /* ADD PROJECT */
+  .add-form{display:none;background:rgba(212,168,67,.04);border:1px solid var(--border);padding:1.5rem;margin-top:1rem;}
+  .add-form.open{display:block;}
+  .form-title{font-family:'Oswald',sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;}
+
+  /* PHOTO DROP */
+  .photo-drop{width:100%;min-height:140px;background:rgba(255,255,255,.03);border:2px dashed rgba(107,98,88,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+  .photo-drop:hover{border-color:var(--gold);background:rgba(212,168,67,.04);}
+  .photo-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .photo-drop .drop-icon{font-size:2rem;margin-bottom:.4rem;pointer-events:none;}
+  .photo-drop .drop-label{font-size:.8rem;font-weight:600;color:var(--gold);pointer-events:none;}
+  .photo-drop .drop-sub{font-size:.7rem;color:var(--stone);pointer-events:none;margin-top:.2rem;}
+  .photo-drop img.preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .photo-badge{position:absolute;bottom:.4rem;right:.4rem;background:rgba(26,22,18,.85);color:var(--gold);font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .5rem;pointer-events:none;font-family:'Oswald',sans-serif;}
+  .url-row{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;}
+  .url-row span{font-size:.7rem;color:var(--stone);white-space:nowrap;}
+  .url-row input{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(107,98,88,.35);color:var(--white);padding:.5rem .7rem;font-size:.8rem;outline:none;transition:border-color .3s;}
+  .url-row input:focus{border-color:var(--gold);}
+
+  /* TEAM GRID */
+  .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:1rem;}
+  .team-card{background:rgba(255,255,255,.03);border:1px solid var(--border);padding:1rem;transition:border-color .2s;position:relative;}
+  .team-card:hover{border-color:rgba(212,168,67,.3);}
+  .team-photo{width:100%;height:145px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;cursor:pointer;margin-bottom:.8rem;}
+  .team-photo img{width:100%;height:100%;object-fit:cover;}
+  .team-photo input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .team-photo-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);pointer-events:none;}
+  .team-photo:hover .team-photo-overlay{display:flex;}
+  .team-info input{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(107,98,88,.3);color:var(--white);padding:.35rem 0;font-family:'Oswald',sans-serif;font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;outline:none;margin-bottom:.3rem;transition:border-color .3s;}
+  .team-info input.role-input{font-family:'Inter',sans-serif;font-size:.75rem;font-weight:400;text-transform:none;letter-spacing:0;color:var(--stone);}
+  .team-info input:focus{border-bottom-color:var(--gold);}
+  .team-card-del{position:absolute;top:.5rem;right:.5rem;background:rgba(192,57,43,.85);color:#fff;border:none;width:22px;height:22px;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;border-radius:2px;}
+  .team-card:hover .team-card-del{opacity:1;}
+  .team-badge{display:inline-block;font-size:.6rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .5rem;margin-top:.3rem;}
+  .badge-engineer{background:rgba(192,57,43,.15);color:var(--rust);border:1px solid rgba(192,57,43,.25);}
+  .badge-staff{background:rgba(212,168,67,.12);color:var(--gold);border:1px solid rgba(212,168,67,.2);}
+
+  /* FOUNDER */
+  .founder-layout{display:grid;grid-template-columns:210px 1fr;gap:2rem;align-items:start;}
+  .founder-photo{width:210px;height:240px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;cursor:pointer;border:2px solid var(--border);transition:border-color .3s;}
+  .founder-photo:hover{border-color:var(--gold);}
+  .founder-photo img{width:100%;height:100%;object-fit:cover;}
+  .founder-photo input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .founder-photo-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;font-family:'Oswald',sans-serif;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);pointer-events:none;}
+  .founder-photo:hover .founder-photo-overlay{display:flex;}
+  .founder-hint{font-size:.7rem;color:var(--stone);text-align:center;margin-top:.4rem;}
+
+  /* TOGGLE */
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid rgba(107,98,88,.15);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-label{font-size:.82rem;color:rgba(250,248,245,.8);}
+  .toggle-sub{font-size:.7rem;color:var(--stone);margin-top:.15rem;}
+  .toggle{position:relative;width:40px;height:22px;cursor:pointer;}
+  .toggle input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:rgba(107,98,88,.4);transition:.3s;border-radius:22px;}
+  .slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:var(--white);transition:.3s;border-radius:50%;}
+  .toggle input:checked+.slider{background:var(--gold);}
+  .toggle input:checked+.slider::before{transform:translateX(18px);}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:center;justify-content:center;}
+  .modal-box{background:#1E1B18;border:1px solid rgba(212,168,67,.2);border-top:2px solid var(--gold);padding:2rem;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;}
+  .modal-title{font-family:'Oswald',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;}
+
+  @media(max-width:900px){.sidebar{width:200px;} .main{margin-left:200px;} .stats-row{grid-template-columns:1fr 1fr;} .card-grid{grid-template-columns:1fr;} .founder-layout{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="44" height="44" viewBox="0 0 42 42" fill="none">
+        <polygon points="21,2 40,10 40,32 21,40 2,32 2,10" fill="#1A1612" stroke="#D4A843" stroke-width="1.5"/>
+        <rect x="14" y="20" width="4" height="14" fill="#D4A843"/><rect x="20" y="24" width="4" height="10" fill="#D4A843"/>
+        <rect x="26" y="27" width="4" height="7" fill="#C0392B"/><rect x="12" y="18" width="20" height="2" fill="#D4A843"/>
+        <rect x="20" y="10" width="2" height="10" fill="#C0392B"/><rect x="20" y="10" width="10" height="2" fill="#C0392B"/>
+        <rect x="10" y="34" width="22" height="1.5" fill="#D4A843" opacity=".6"/>
+      </svg>
+      <div class="login-logo-text">Rupkali Construction<span>Admin Dashboard</span></div>
+    </div>
+    <h2>Sign In</h2>
+    <p>Enter your password to access the admin panel</p>
+    <div class="login-field"><label>Password</label><input type="password" id="pw-input" placeholder="••••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="login-btn" onclick="doLogin()">Access Dashboard →</button>
+    <div class="login-error" id="login-error">❌ Incorrect password. Please try again.</div>
+    <a href="index.html" class="back-link">← Back to Website</a>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg width="34" height="34" viewBox="0 0 42 42" fill="none">
+        <polygon points="21,2 40,10 40,32 21,40 2,32 2,10" fill="#1A1612" stroke="#D4A843" stroke-width="1.5"/>
+        <rect x="14" y="20" width="4" height="14" fill="#D4A843"/><rect x="20" y="24" width="4" height="10" fill="#D4A843"/>
+        <rect x="26" y="27" width="4" height="7" fill="#C0392B"/><rect x="12" y="18" width="20" height="2" fill="#D4A843"/>
+        <rect x="20" y="10" width="2" height="10" fill="#C0392B"/><rect x="20" y="10" width="10" height="2" fill="#C0392B"/>
+      </svg>
+      <div class="sidebar-logo-text">Rupkali<span>Admin Panel</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="showPanel('overview',this)"><span class="icon">📊</span>Dashboard</div>
+      <div class="nav-section-label">Content</div>
+      <div class="nav-item" onclick="showPanel('company',this)"><span class="icon">🏢</span>Company Info</div>
+      <div class="nav-item" onclick="showPanel('projects',this)"><span class="icon">🏗️</span>Projects</div>
+      <div class="nav-item" onclick="showPanel('services',this)"><span class="icon">🔧</span>Services</div>
+      <div class="nav-item" onclick="showPanel('stats',this)"><span class="icon">📈</span>Stats & Numbers</div>
+      <div class="nav-section-label">Photos</div>
+      <div class="nav-item" onclick="showPanel('photo-projects',this)"><span class="icon">📸</span>Project Photos</div>
+      <div class="nav-item" onclick="showPanel('photo-founder',this)"><span class="icon">👤</span>Founder</div>
+      <div class="nav-item" onclick="showPanel('photo-team',this)"><span class="icon">👥</span>Team & Engineers</div>
+      <div class="nav-section-label">Settings</div>
+      <div class="nav-item" onclick="showPanel('contact',this)"><span class="icon">📞</span>Contact Details</div>
+      <div class="nav-item" onclick="showPanel('settings',this)"><span class="icon">⚙️</span>Settings</div>
+    </nav>
+    <div class="sidebar-footer"><button class="logout-btn" onclick="doLogout()">🔒 Log Out</button></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div><div class="topbar-title" id="panel-title">Dashboard Overview</div><div class="topbar-badge">Rupkali Construction Pvt. Ltd.</div></div>
+      <div class="save-banner" id="save-banner">✓ Changes saved successfully</div>
+    </div>
+    <div class="content">
+
+      <!-- OVERVIEW -->
+      <div class="panel active" id="panel-overview">
+        <div class="stats-row">
+          <div class="stat-card"><div class="s-val" id="ov-projects">100+</div><div class="s-label">Projects Completed</div></div>
+          <div class="stat-card"><div class="s-val" id="ov-engineers">25+</div><div class="s-label">Expert Engineers</div></div>
+          <div class="stat-card"><div class="s-val" id="ov-since">2017</div><div class="s-label">Year Established</div></div>
+          <div class="stat-card red"><div class="s-val" id="ov-plist">5</div><div class="s-label">Listed Projects</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">🚀 Quick Actions</div></div>
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="gotoPanel('projects')">+ Add Project</button>
+            <button class="btn btn-ghost" onclick="gotoPanel('photo-projects')">📸 Project Photos</button>
+            <button class="btn btn-ghost" onclick="gotoPanel('photo-founder')">👤 Founder Photo</button>
+            <button class="btn btn-ghost" onclick="gotoPanel('photo-team')">👥 Team Photos</button>
+            <button class="btn btn-ghost" onclick="gotoPanel('contact')">📞 Update Contact</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">📋 Recent Projects</div></div>
+          <div id="overview-recent-list"></div>
+        </div>
+      </div>
+
+      <!-- COMPANY -->
+      <div class="panel" id="panel-company">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">🏢 Company Information</div></div>
+          <div class="card-grid">
+            <div class="field"><label>Company Name</label><input type="text" id="co-name" value="Rupkali Construction Pvt. Ltd."></div>
+            <div class="field"><label>Registered Year</label><input type="text" id="co-year" value="2017"></div>
+            <div class="field field-full"><label>Hero Tagline</label><input type="text" id="co-tagline" value="Rupkali Construction Pvt. Ltd. delivers world-class infrastructure, residential, and commercial projects with uncompromising quality and precision craftsmanship."></div>
+            <div class="field field-full"><label>About — Paragraph 1</label><textarea id="co-about1">Founded in Kathmandu, Rupkali Construction Pvt. Ltd. has been a trusted name in Nepal's construction industry since 2017. We bring together visionary design, engineering expertise, and unwavering commitment to quality in every project we undertake.</textarea></div>
+            <div class="field field-full"><label>About — Paragraph 2</label><textarea id="co-about2">Specialising in road construction, building construction, and bridge construction, we have delivered over 100 successful projects — shaping infrastructure and improving communities across the nation.</textarea></div>
+          </div>
+          <button class="btn btn-gold" onclick="saveSection()">Save Company Info</button>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="panel" id="panel-projects">
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-left">🏗️ All Projects</div>
+            <button class="btn btn-gold btn-sm" onclick="toggleAddForm()">+ Add Project</button>
+          </div>
+          <div class="add-form" id="add-form">
+            <div class="form-title">➕ New Project</div>
+            <div class="card-grid">
+              <div class="field"><label>Project Name</label><input type="text" id="new-name" placeholder="e.g. Himalaya Trade Center"></div>
+              <div class="field"><label>Category</label>
+                <select id="new-cat"><option>Road Construction</option><option>Building Construction</option><option>Bridge Construction</option><option>Civil Infrastructure</option><option>Residential</option><option>Commercial</option><option>Industrial</option><option>Public / Institutional</option></select>
+              </div>
+              <div class="field"><label>Location</label><input type="text" id="new-loc" placeholder="e.g. Kathmandu"></div>
+              <div class="field"><label>Year Completed</label><input type="text" id="new-year" placeholder="e.g. 2024"></div>
+              <div class="field field-full">
+                <label>Project Photo</label>
+                <div class="photo-drop" id="new-drop" onclick="document.getElementById('new-file').click()">
+                  <input type="file" id="new-file" accept="image/*" style="display:none" onchange="handleNewPhoto(event)">
+                  <div class="drop-icon">📷</div>
+                  <div class="drop-label">Click to upload photo</div>
+                  <div class="drop-sub">JPG, PNG, WEBP — or paste a URL below</div>
+                </div>
+                <div class="url-row"><span>Or URL:</span><input type="text" id="new-img" placeholder="https://images.unsplash.com/..."></div>
+              </div>
+              <div class="field field-full"><label>Description</label><textarea id="new-desc" placeholder="Brief description of the project..." style="min-height:60px;"></textarea></div>
+            </div>
+            <div style="display:flex;gap:.75rem;margin-top:.5rem;">
+              <button class="btn btn-gold" onclick="addProject()">Add Project</button>
+              <button class="btn btn-ghost" onclick="toggleAddForm()">Cancel</button>
+            </div>
+          </div>
+          <div class="project-list" id="project-list" style="margin-top:1rem;"></div>
+        </div>
+      </div>
+
+      <!-- SERVICES -->
+      <div class="panel" id="panel-services">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">🔧 Services</div></div>
+          <div id="services-list"></div>
+          <button class="btn btn-gold" style="margin-top:1rem;" onclick="saveSection()">Save Services</button>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="panel" id="panel-stats">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">📈 Stats & Numbers</div></div>
+          <div class="card-grid">
+            <div class="field"><label>Projects Completed</label><input type="text" id="st-projects" value="100+"></div>
+            <div class="field"><label>Expert Engineers</label><input type="text" id="st-engineers" value="25+"></div>
+            <div class="field"><label>Years Experience</label><input type="text" id="st-years" value="8+"></div>
+            <div class="field"><label>Client Satisfaction</label><input type="text" id="st-satisfaction" value="98%"></div>
+          </div>
+          <button class="btn btn-gold" onclick="saveSection('stats')">Save Stats</button>
+        </div>
+      </div>
+
+      <!-- PHOTO: PROJECTS -->
+      <div class="panel" id="panel-photo-projects">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">📸 Project Photos</div></div>
+          <p style="font-size:.82rem;color:var(--stone);margin-bottom:1.5rem;">Upload a photo from your device or paste an image URL for each project.</p>
+          <div id="photo-project-list" style="display:flex;flex-direction:column;gap:1rem;"></div>
+        </div>
+      </div>
+
+      <!-- PHOTO: FOUNDER -->
+      <div class="panel" id="panel-photo-founder">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">👤 Company Founder</div></div>
+          <div class="founder-layout">
+            <div>
+              <div class="founder-photo" id="founder-box" onclick="document.getElementById('founder-file').click()">
+                <span id="founder-placeholder" style="font-size:3.5rem;">👤</span>
+                <img id="founder-img" src="" alt="Founder" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                <input type="file" id="founder-file" accept="image/*" style="display:none" onchange="uploadFounderPhoto(event)">
+                <div class="founder-photo-overlay">📷<span>Change Photo</span></div>
+              </div>
+              <div class="founder-hint">Click photo to upload</div>
+              <button class="btn btn-danger btn-sm" style="margin-top:.6rem;width:100%;" onclick="removeFounderPhoto()">🗑 Remove Photo</button>
+            </div>
+            <div>
+              <div class="card-grid">
+                <div class="field"><label>Full Name</label><input type="text" id="founder-name" placeholder="e.g. Ram Bahadur Shrestha"></div>
+                <div class="field"><label>Title / Role</label><input type="text" id="founder-role" placeholder="e.g. Founder & Managing Director"></div>
+                <div class="field field-full"><label>Brief Bio</label><textarea id="founder-bio" placeholder="A short biography of the founder..." style="min-height:110px;"></textarea></div>
+                <div class="field"><label>Phone</label><input type="text" id="founder-phone" placeholder="+977 9XXXXXXXXX"></div>
+                <div class="field"><label>Email</label><input type="text" id="founder-email" placeholder="founder@rupkali.com.np"></div>
+              </div>
+              <button class="btn btn-gold" onclick="saveFounder()">Save Founder Info</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHOTO: TEAM -->
+      <div class="panel" id="panel-photo-team">
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-left">👥 Team, Engineers & Employees</div>
+            <button class="btn btn-gold btn-sm" onclick="addTeamMember()">+ Add Member</button>
+          </div>
+          <p style="font-size:.82rem;color:var(--stone);margin-bottom:1.2rem;">Click any photo to upload. Edit name and role directly on the card. Hover to reveal the delete (✕) button.</p>
+          <div class="team-grid" id="team-grid"></div>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="panel" id="panel-contact">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">📞 Contact Details</div></div>
+          <div class="card-grid">
+            <div class="field"><label>Phone Number</label><input type="text" id="ct-phone" value="+977 9851198737"></div>
+            <div class="field"><label>Email Address</label><input type="text" id="ct-email" value="info@rupkaliconstruction.com.np"></div>
+            <div class="field field-full"><label>Address</label><input type="text" id="ct-address" value="Babarmahal, Kathmandu-11, Bagmati Province, Nepal"></div>
+            <div class="field"><label>Office Hours</label><input type="text" id="ct-hours" value="Sunday – Friday: 9:00 AM – 6:00 PM"></div>
+          </div>
+          <button class="btn btn-gold" onclick="saveSection()">Save Contact</button>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="panel" id="panel-settings">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">⚙️ Website Settings</div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Show "Get a Quote" button</div><div class="toggle-sub">CTA button in the navigation bar</div></div><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-label">Show Stats Bar in Hero</div><div class="toggle-sub">Project count, engineers etc. at hero bottom</div></div><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-label">Show Certifications (ISO, NEC, DOI)</div><div class="toggle-sub">Certification badges in the About section</div></div><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></div>
+          <div style="margin-top:1.5rem;"><button class="btn btn-gold" onclick="saveSection()">Save Settings</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="card-title-left">🔑 Change Password</div></div>
+          <div class="card-grid">
+            <div class="field"><label>Current Password</label><input type="password" id="pw-current" placeholder="••••••••"></div>
+            <div class="field"></div>
+            <div class="field"><label>New Password</label><input type="password" id="pw-new" placeholder="••••••••"></div>
+            <div class="field"><label>Confirm New Password</label><input type="password" id="pw-confirm" placeholder="••••••••"></div>
+          </div>
+          <button class="btn btn-red" onclick="changePassword()">Update Password</button>
+          <div id="pw-msg" style="margin-top:.7rem;font-size:.8rem;display:none;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════ AUTH ═══════════════════════
+let storedPw = localStorage.getItem('rupkali_pw') || 'Nepal123@';
+function doLogin() {
+  if(document.getElementById('pw-input').value === storedPw) {
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('dashboard').style.display='flex';
+    initDashboard();
+  } else {
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('pw-input').value='';
+  }
+}
+function doLogout() {
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('pw-input').value='';
+  document.getElementById('login-error').style.display='none';
+}
+function changePassword() {
+  const cur=document.getElementById('pw-current').value, nw=document.getElementById('pw-new').value, cf=document.getElementById('pw-confirm').value;
+  const msg=document.getElementById('pw-msg'); msg.style.display='block';
+  if(cur!==storedPw){msg.style.color='#e74c3c';msg.textContent='❌ Current password is incorrect.';return;}
+  if(nw.length<6){msg.style.color='#e74c3c';msg.textContent='❌ New password must be at least 6 characters.';return;}
+  if(nw!==cf){msg.style.color='#e74c3c';msg.textContent='❌ Passwords do not match.';return;}
+  storedPw=nw; localStorage.setItem('rupkali_pw',nw);
+  msg.style.color='#2ecc71'; msg.textContent='✓ Password updated successfully.';
+  ['pw-current','pw-new','pw-confirm'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ═══════════════════════ DATA ═══════════════════════
+const defaultProjects=[
+  {id:1,name:'Himalaya Trade Center',cat:'Commercial',loc:'Kathmandu',year:'2023',img:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=400&q=70',desc:'A landmark commercial complex in the heart of Kathmandu.'},
+  {id:2,name:'Gandaki River Bridge',cat:'Bridge Construction',loc:'Pokhara',year:'2022',img:'https://images.unsplash.com/photo-1515263487990-61b07816b324?w=400&q=70',desc:'Major bridge connecting two districts across the Gandaki River.'},
+  {id:3,name:'Green Valley Residency',cat:'Residential',loc:'Lalitpur',year:'2022',img:'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=400&q=70',desc:'Premium residential housing colony with modern amenities.'},
+  {id:4,name:'Rupkali Model School',cat:'Public / Institutional',loc:'Bhaktapur',year:'2021',img:'https://images.unsplash.com/photo-1513828583688-c52646db42da?w=400&q=70',desc:'State-of-the-art school building for the local community.'},
+  {id:5,name:'Madhesh Industrial Park',cat:'Industrial',loc:'Hetauda',year:'2020',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=70',desc:'Large industrial facility supporting manufacturing.'},
+];
+const defaultServices=[
+  {icon:'🛣️',name:'Road Construction',desc:'Highways, urban roads, rural roads, and access tracks — built to engineering standards.'},
+  {icon:'🏢',name:'Building Construction',desc:'Residential homes, commercial complexes, office buildings, and institutional structures.'},
+  {icon:'🌉',name:'Bridge Construction',desc:'Suspension bridges, girder bridges, and culverts designed for safety and longevity.'},
+  {icon:'🏗️',name:'Civil Infrastructure',desc:'Retaining walls, drainage systems, and earthworks executed to national standards.'},
+  {icon:'🔧',name:'Renovation & Retrofit',desc:'Upgrading aging structures with modern materials and techniques.'},
+  {icon:'📐',name:'Design & Consulting',desc:'Architectural and structural design, feasibility studies, and project management.'},
+];
+const defaultTeam=[
+  {id:1,name:'Engineer Name',role:'Senior Civil Engineer',type:'engineer',photo:''},
+  {id:2,name:'Engineer Name',role:'Structural Engineer',type:'engineer',photo:''},
+  {id:3,name:'Engineer Name',role:'Road Engineer',type:'engineer',photo:''},
+  {id:4,name:'Staff Name',role:'Project Manager',type:'staff',photo:''},
+  {id:5,name:'Staff Name',role:'Site Supervisor',type:'staff',photo:''},
+  {id:6,name:'Staff Name',role:'Office Administrator',type:'staff',photo:''},
+];
+
+let projects = JSON.parse(localStorage.getItem('rupkali_projects')||'null') || defaultProjects;
+let services  = JSON.parse(localStorage.getItem('rupkali_services')||'null')  || defaultServices;
+let team      = JSON.parse(localStorage.getItem('rupkali_team')||'null')      || defaultTeam;
+let founder   = JSON.parse(localStorage.getItem('rupkali_founder')||'{}');
+let nextProjId= Math.max(0,...projects.map(p=>p.id))+1;
+let nextTeamId= Math.max(0,...team.map(t=>t.id))+1;
+let _newPhotoB64='';
+
+function persist() {
+  localStorage.setItem('rupkali_projects', JSON.stringify(projects));
+  localStorage.setItem('rupkali_services', JSON.stringify(services));
+  localStorage.setItem('rupkali_team',     JSON.stringify(team));
+  localStorage.setItem('rupkali_founder',  JSON.stringify(founder));
+  // Save company info
+  localStorage.setItem('rupkali_company', JSON.stringify({
+    name:    document.getElementById('co-name')    ? document.getElementById('co-name').value    : 'Rupkali Construction Pvt. Ltd.',
+    year:    document.getElementById('co-year')    ? document.getElementById('co-year').value    : '2017',
+    tagline: document.getElementById('co-tagline') ? document.getElementById('co-tagline').value : '',
+    about1:  document.getElementById('co-about1')  ? document.getElementById('co-about1').value  : '',
+    about2:  document.getElementById('co-about2')  ? document.getElementById('co-about2').value  : ''
+  }));
+  // Save stats
+  localStorage.setItem('rupkali_stats', JSON.stringify({
+    projects:     document.getElementById('st-projects')     ? document.getElementById('st-projects').value     : '100+',
+    engineers:    document.getElementById('st-engineers')    ? document.getElementById('st-engineers').value    : '25+',
+    years:        document.getElementById('st-years')        ? document.getElementById('st-years').value        : '8+',
+    satisfaction: document.getElementById('st-satisfaction') ? document.getElementById('st-satisfaction').value : '98%'
+  }));
+  // Save contact
+  localStorage.setItem('rupkali_contact', JSON.stringify({
+    phone:   document.getElementById('ct-phone')   ? document.getElementById('ct-phone').value   : '+977 9851198737',
+    email:   document.getElementById('ct-email')   ? document.getElementById('ct-email').value   : 'info@rupkaliconstruction.com.np',
+    address: document.getElementById('ct-address') ? document.getElementById('ct-address').value : 'Babarmahal, Kathmandu-11, Bagmati Province, Nepal',
+    hours:   document.getElementById('ct-hours')   ? document.getElementById('ct-hours').value   : 'Sunday – Friday: 9:00 AM – 6:00 PM'
+  }));
+}
+
+// ═══════════════════════ INIT ═══════════════════════
+function initDashboard(){
+  renderProjects(); renderServices(); renderOverviewRecent();
+  renderPhotoProjectList(); renderTeamGrid(); loadFounderUI(); updateOverviewStats();
+}
+
+// ═══════════════════════ PANELS ═══════════════════════
+const titles={overview:'Dashboard Overview',company:'Company Information',projects:'Projects',services:'Services',stats:'Stats & Numbers',contact:'Contact Details',settings:'Settings','photo-projects':'Project Photos','photo-founder':'Founder Photo','photo-team':'Team & Engineers'};
+function showPanel(name,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('panel-title').textContent=titles[name]||name;
+  hideSaveBanner();
+}
+function gotoPanel(name){
+  const el=[...document.querySelectorAll('.nav-item')].find(n=>n.getAttribute('onclick')?.includes(`'${name}'`));
+  showPanel(name,el);
+}
+
+// ═══════════════════════ SAVE ═══════════════════════
+function showSaveBanner(){const b=document.getElementById('save-banner');b.classList.add('show');setTimeout(()=>b.classList.remove('show'),3000);}
+function hideSaveBanner(){document.getElementById('save-banner').classList.remove('show');}
+function saveSection(type){
+  if(type==='stats')updateOverviewStats();
+  persist(); showSaveBanner();
+}
+function updateOverviewStats(){
+  document.getElementById('ov-projects').textContent=document.getElementById('st-projects')?.value||'100+';
+  document.getElementById('ov-engineers').textContent=document.getElementById('st-engineers')?.value||'25+';
+  document.getElementById('ov-since').textContent=document.getElementById('co-year')?.value||'2017';
+  document.getElementById('ov-plist').textContent=projects.length;
+}
+
+// ═══════════════════════ PROJECTS ═══════════════════════
+function renderProjects(){
+  const el=document.getElementById('project-list');
+  if(!projects.length){el.innerHTML='<div style="color:var(--stone);font-size:.85rem;padding:1rem;">No projects yet. Click "+ Add Project" to get started.</div>';return;}
+  el.innerHTML=projects.map(p=>`
+    <div class="project-item">
+      <div class="project-thumb">${p.img?`<img src="${p.img}" onerror="this.style.display='none'">`:'🏗️'}</div>
+      <div class="project-meta"><h4>${p.name}</h4><p>${p.cat} · ${p.loc} · ${p.year}</p></div>
+      <span class="project-tag-badge">${p.cat}</span>
+      <div class="project-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openEditModal(${p.id})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProject(${p.id})">🗑️</button>
+      </div>
+    </div>`).join('');
+  updateOverviewStats();
+}
+function renderOverviewRecent(){
+  const el=document.getElementById('overview-recent-list');
+  const r=[...projects].slice(-3).reverse();
+  if(!r.length){el.innerHTML='<div style="color:var(--stone);font-size:.85rem;">No projects yet.</div>';return;}
+  el.innerHTML='<div class="project-list">'+r.map(p=>`<div class="project-item"><div class="project-thumb">${p.img?`<img src="${p.img}" onerror="this.style.display='none'">`:'🏗️'}</div><div class="project-meta"><h4>${p.name}</h4><p>${p.loc} · ${p.year}</p></div><span class="project-tag-badge">${p.cat}</span></div>`).join('')+'</div>';
+}
+
+function toggleAddForm(){
+  const f=document.getElementById('add-form');
+  f.classList.toggle('open');
+  if(!f.classList.contains('open')){
+    ['new-name','new-loc','new-year','new-img','new-desc'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('new-cat').selectedIndex=0;
+    resetDropZone('new-drop'); _newPhotoB64='';
+  }
+}
+function resetDropZone(id){
+  const d=document.getElementById(id); if(!d) return;
+  d.querySelectorAll('img.preview,.photo-badge').forEach(e=>e.remove());
+  const icon=d.querySelector('.drop-icon'), lbl=d.querySelector('.drop-label'), sub=d.querySelector('.drop-sub');
+  if(icon)icon.style.display=''; if(lbl)lbl.style.display=''; if(sub)sub.style.display='';
+}
+function applyPhotoToDropzone(dropId, src){
+  const d=document.getElementById(dropId); if(!d) return;
+  d.querySelectorAll('img.preview,.photo-badge').forEach(e=>e.remove());
+  const icon=d.querySelector('.drop-icon'), lbl=d.querySelector('.drop-label'), sub=d.querySelector('.drop-sub');
+  if(icon)icon.style.display='none'; if(lbl)lbl.style.display='none'; if(sub)sub.style.display='none';
+  const img=document.createElement('img'); img.src=src; img.className='preview'; d.appendChild(img);
+  const badge=document.createElement('div'); badge.className='photo-badge'; badge.textContent='✓ Photo set'; d.appendChild(badge);
+}
+function handleNewPhoto(e){
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader(); r.onload=ev=>{_newPhotoB64=ev.target.result; applyPhotoToDropzone('new-drop',ev.target.result);}; r.readAsDataURL(file);
+}
+function addProject(){
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){alert('Please enter a project name.');return;}
+  const img=_newPhotoB64||document.getElementById('new-img').value.trim();
+  projects.push({id:nextProjId++,name,cat:document.getElementById('new-cat').value,loc:document.getElementById('new-loc').value.trim()||'Nepal',year:document.getElementById('new-year').value.trim()||String(new Date().getFullYear()),img,desc:document.getElementById('new-desc').value.trim()});
+  persist(); renderProjects(); renderOverviewRecent(); renderPhotoProjectList(); toggleAddForm(); showSaveBanner(); _newPhotoB64='';
+}
+function deleteProject(id){
+  if(!confirm('Delete this project?'))return;
+  projects=projects.filter(p=>p.id!==id);
+  persist(); renderProjects(); renderOverviewRecent(); renderPhotoProjectList(); showSaveBanner();
+}
+
+// ── Edit modal ──
+let _editB64='';
+function openEditModal(id){
+  const p=projects.find(x=>x.id===id); if(!p) return;
+  _editB64='';
+  const cats=['Road Construction','Building Construction','Bridge Construction','Civil Infrastructure','Residential','Commercial','Industrial','Public / Institutional'];
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.innerHTML=`<div class="modal-box">
+    <div class="modal-title">✏️ Edit Project</div>
+    <div class="card-grid">
+      <div class="field"><label>Project Name</label><input id="ep-name" value="${p.name}"></div>
+      <div class="field"><label>Category</label><select id="ep-cat">${cats.map(c=>`<option${c===p.cat?' selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>Location</label><input id="ep-loc" value="${p.loc}"></div>
+      <div class="field"><label>Year</label><input id="ep-year" value="${p.year}"></div>
+      <div class="field field-full">
+        <label>Project Photo</label>
+        <div class="photo-drop" id="ep-drop" onclick="document.getElementById('ep-file').click()" style="min-height:150px;">
+          ${p.img?`<img class="preview" src="${p.img}"><div class="photo-badge">Click to change</div>`:'<div class="drop-icon">📷</div><div class="drop-label">Click to upload</div><div class="drop-sub">or paste URL below</div>'}
+          <input type="file" id="ep-file" accept="image/*" style="display:none" onchange="handleEditPhoto(event)">
+        </div>
+        <div class="url-row"><span>Or URL:</span><input type="text" id="ep-img" value="${p.img.startsWith('data:')?'':p.img}" placeholder="https://..."></div>
+      </div>
+      <div class="field field-full"><label>Description</label><textarea id="ep-desc" style="min-height:70px;">${p.desc}</textarea></div>
+    </div>
+    <div style="display:flex;gap:.75rem;margin-top:1rem;">
+      <button class="btn btn-gold" onclick="saveEdit(${id})">Save Changes</button>
+      <button class="btn btn-ghost" onclick="document.querySelector('.modal-overlay').remove()">Cancel</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+}
+function handleEditPhoto(e){
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader(); r.onload=ev=>{_editB64=ev.target.result; applyPhotoToDropzone('ep-drop',ev.target.result);}; r.readAsDataURL(file);
+}
+function saveEdit(id){
+  const p=projects.find(x=>x.id===id); if(!p) return;
+  p.name=document.getElementById('ep-name').value.trim()||p.name;
+  p.cat=document.getElementById('ep-cat').value;
+  p.loc=document.getElementById('ep-loc').value.trim()||p.loc;
+  p.year=document.getElementById('ep-year').value.trim()||p.year;
+  p.desc=document.getElementById('ep-desc').value.trim();
+  const url=document.getElementById('ep-img').value.trim();
+  if(_editB64)p.img=_editB64; else if(url)p.img=url;
+  persist(); renderProjects(); renderOverviewRecent(); renderPhotoProjectList();
+  document.querySelector('.modal-overlay')?.remove(); showSaveBanner(); _editB64='';
+}
+
+// ═══════════════════════ SERVICES ═══════════════════════
+function renderServices(){
+  document.getElementById('services-list').innerHTML=services.map((s,i)=>`
+    <div style="display:grid;grid-template-columns:auto 1fr 1fr 60px;gap:.75rem;align-items:center;padding:.8rem 0;border-bottom:1px solid rgba(107,98,88,.2);">
+      <span style="font-size:1.5rem;">${s.icon}</span>
+      <div class="field" style="margin:0;"><label>Name</label><input type="text" value="${s.name}" onchange="services[${i}].name=this.value"></div>
+      <div class="field" style="margin:0;"><label>Description</label><input type="text" value="${s.desc}" onchange="services[${i}].desc=this.value"></div>
+      <div class="field" style="margin:0;"><label>Icon</label><input type="text" value="${s.icon}" style="text-align:center;font-size:1.1rem;" onchange="services[${i}].icon=this.value;renderServices();" title="Paste emoji"></div>
+    </div>`).join('');
+}
+
+// ═══════════════════════ PHOTO: PROJECTS ═══════════════════════
+function renderPhotoProjectList(){
+  const el=document.getElementById('photo-project-list');
+  if(!projects.length){el.innerHTML='<div style="color:var(--stone);font-size:.85rem;">No projects yet. Add projects first.</div>';return;}
+  el.innerHTML=projects.map(p=>`
+    <div class="project-item" style="align-items:flex-start;flex-wrap:wrap;gap:1rem;padding:1.2rem;">
+      <div style="display:flex;flex-direction:column;gap:.4rem;align-items:center;">
+        <div style="width:90px;height:70px;overflow:hidden;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:1.5rem;position:relative;cursor:pointer;border:1px solid var(--border);" onclick="document.getElementById('pp-${p.id}').click()">
+          ${p.img?`<img src="${p.img}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`:'📷'}
+          <input type="file" id="pp-${p.id}" accept="image/*" style="display:none" onchange="updateProjPhoto(${p.id},event)">
+        </div>
+        <div style="font-size:.6rem;color:var(--stone);text-align:center;">Click to change</div>
+      </div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-family:Oswald,sans-serif;font-size:.9rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">${p.name}</div>
+        <div style="font-size:.75rem;color:var(--stone);margin-bottom:.8rem;">${p.cat} · ${p.loc} · ${p.year}</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('pp-${p.id}').click()">📷 Upload from Device</button>
+          <input type="text" id="pp-url-${p.id}" value="${p.img&&!p.img.startsWith('data:')?p.img:''}" placeholder="Paste image URL here..." style="flex:1;min-width:180px;background:rgba(255,255,255,.04);border:1px solid rgba(107,98,88,.35);color:#FAF8F5;padding:.45rem .7rem;font-size:.78rem;outline:none;" oninput="liveUrlPreview(${p.id},this.value)">
+          <button class="btn btn-gold btn-sm" onclick="applyProjUrl(${p.id})">Apply URL</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function updateProjPhoto(id,e){
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader(); r.onload=ev=>{const p=projects.find(x=>x.id===id);if(!p)return;p.img=ev.target.result;persist();renderProjects();renderPhotoProjectList();renderOverviewRecent();showSaveBanner();}; r.readAsDataURL(file);
+}
+function applyProjUrl(id){
+  const url=document.getElementById(`pp-url-${id}`).value.trim(); if(!url)return;
+  const p=projects.find(x=>x.id===id); if(!p)return;
+  p.img=url; persist(); renderProjects(); renderPhotoProjectList(); renderOverviewRecent(); showSaveBanner();
+}
+function liveUrlPreview(id,url){
+  // previews on blur/apply only
+}
+
+// ═══════════════════════ FOUNDER ═══════════════════════
+function loadFounderUI(){
+  if(founder.photo){document.getElementById('founder-img').src=founder.photo;document.getElementById('founder-img').style.display='block';document.getElementById('founder-placeholder').style.display='none';}
+  ['name','role','bio','phone','email'].forEach(f=>{const el=document.getElementById('founder-'+f);if(el&&founder[f])el.value=founder[f];});
+}
+function uploadFounderPhoto(e){
+  const file=e.target.files[0]; if(!file)return;
+  const r=new FileReader(); r.onload=ev=>{
+    founder.photo=ev.target.result;
+    document.getElementById('founder-img').src=ev.target.result;
+    document.getElementById('founder-img').style.display='block';
+    document.getElementById('founder-placeholder').style.display='none';
+    persist(); showSaveBanner();
+  }; r.readAsDataURL(file);
+}
+function removeFounderPhoto(){
+  founder.photo='';
+  document.getElementById('founder-img').src=''; document.getElementById('founder-img').style.display='none';
+  document.getElementById('founder-placeholder').style.display='block';
+  persist(); showSaveBanner();
+}
+function saveFounder(){
+  ['name','role','bio','phone','email'].forEach(f=>{founder[f]=document.getElementById('founder-'+f).value;});
+  persist(); showSaveBanner();
+}
+
+// ═══════════════════════ TEAM ═══════════════════════
+function renderTeamGrid(){
+  const grid=document.getElementById('team-grid');
+  grid.innerHTML=team.map(m=>`
+    <div class="team-card" id="tc-${m.id}">
+      <button class="team-card-del" onclick="deleteTeamMember(${m.id})" title="Remove member">✕</button>
+      <div class="team-photo" onclick="document.getElementById('tf-${m.id}').click()">
+        ${m.photo?`<img src="${m.photo}" alt="${m.name}">`:'<span style="font-size:2.8rem;pointer-events:none;">👤</span>'}
+        <input type="file" id="tf-${m.id}" accept="image/*" style="display:none" onchange="uploadTeamPhoto(${m.id},event)">
+        <div class="team-photo-overlay">📷 Change</div>
+      </div>
+      <div class="team-info">
+        <input type="text" value="${m.name}" placeholder="Full Name" onchange="updateTeamField(${m.id},'name',this.value)">
+        <input type="text" class="role-input" value="${m.role}" placeholder="Role / Designation" onchange="updateTeamField(${m.id},'role',this.value)">
+        <div style="margin-top:.4rem;">
+          <select style="background:rgba(255,255,255,.04);border:1px solid rgba(107,98,88,.3);color:var(--stone);padding:.3rem .5rem;font-size:.7rem;width:100%;outline:none;" onchange="updateTeamField(${m.id},'type',this.value)">
+            <option value="engineer"${m.type==='engineer'?' selected':''}>Engineer</option>
+            <option value="staff"${m.type==='staff'?' selected':''}>Staff / Employee</option>
+            <option value="management"${m.type==='management'?' selected':''}>Management</option>
+          </select>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function uploadTeamPhoto(id,e){
+  const file=e.target.files[0]; if(!file)return;
+  const r=new FileReader(); r.onload=ev=>{const m=team.find(x=>x.id===id);if(!m)return;m.photo=ev.target.result;persist();renderTeamGrid();showSaveBanner();}; r.readAsDataURL(file);
+}
+function updateTeamField(id,field,val){const m=team.find(x=>x.id===id);if(!m)return;m[field]=val;persist();}
+function addTeamMember(){team.push({id:nextTeamId++,name:'New Member',role:'Designation',type:'staff',photo:''});persist();renderTeamGrid();showSaveBanner();}
+function deleteTeamMember(id){if(!confirm('Remove this team member?'))return;team=team.filter(t=>t.id!==id);persist();renderTeamGrid();showSaveBanner();}
+</script>
+</body>
+</html>
